@@ -1,7 +1,9 @@
-# État du projet
+# Project Status
 
-Version du 29 novembre 2026 : application web Flutter et API Laravel 12 avec
-SQLite. Les sources Android et iOS sont incluses ; seuls les résultats de
-compilation et de validation web sont annoncés.
+Version dated November 29, 2026.
 
-Consulter README.md pour démarrer et docs/VALIDATION.md pour les tests exécutés.
+TASK currently consists of a Flutter web application and a Laravel 12 API using SQLite.
+
+The Android and iOS source code is included in the repository. However, only web build and validation results are currently reported.
+
+See `README.md` for startup instructions and `docs/VALIDATION.md` for the tests that have been performed.
