@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   security-events: write
+  packages: write
 
 jobs:
   backend-tests:
@@ -151,3 +152,38 @@ jobs:
         with:
           sarif_file: sarif-web.sarif
           category: docker-scout-web
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Docker images to GHCR
+        if: github.event_name == 'push'
+        env:
+          IMAGE_OWNER: ${{ github.repository_owner }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          API_IMAGE="ghcr.io/${IMAGE_OWNER,,}/task-api:${IMAGE_TAG}"
+          WEB_IMAGE="ghcr.io/${IMAGE_OWNER,,}/task-web:${IMAGE_TAG}"
+
+          docker tag "task-api:${IMAGE_TAG}" "$API_IMAGE"
+          docker tag "task-web:${IMAGE_TAG}" "$WEB_IMAGE"
+
+          echo "===== PUSH API IMAGE ====="
+          docker push "$API_IMAGE"
+
+          API_DIGEST="$(docker buildx imagetools inspect "$API_IMAGE" | awk '/^Digest:/ { print $2; exit }')"
+          WEB_DIGEST="$(docker buildx imagetools inspect "$WEB_IMAGE" | awk '/^Digest:/ { print $2; exit }')"
+
+          {
+            echo "## GHCR Image Release"
+            echo ""
+            echo "| Image | Tag | Digest |"
+            echo "|---|---|---|"
+            echo "| task-api | \`${IMAGE_TAG}\` | \`${API_DIGEST}\` |"
+            echo "| task-web | \`${IMAGE_TAG}\` | \`${WEB_DIGEST}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
