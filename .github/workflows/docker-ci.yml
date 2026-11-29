@@ -176,9 +176,14 @@ jobs:
           echo "===== PUSH API IMAGE ====="
           docker push "$API_IMAGE"
 
+          echo "===== PUSH WEB IMAGE ====="
+          docker push "$WEB_IMAGE"
+
           API_DIGEST="$(docker buildx imagetools inspect "$API_IMAGE" | awk '/^Digest:/ { print $2; exit }')"
           WEB_DIGEST="$(docker buildx imagetools inspect "$WEB_IMAGE" | awk '/^Digest:/ { print $2; exit }')"
 
+          test -n "$API_DIGEST"
+          test -n "$WEB_DIGEST"
           {
             echo "## GHCR Image Release"
             echo ""
