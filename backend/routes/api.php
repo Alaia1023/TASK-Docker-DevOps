@@ -1,0 +1,61 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ModerationController;
+
+Route::pattern('id','[0-9]+');
+Route::get('/health',fn()=>['data'=>['status'=>'ok','application'=>'TASK / Contactly']]);
+Route::get('/avatars/{filename}',[AuthController::class,'avatarFile']);
+Route::middleware('throttle:20,1')->group(function(){
+    Route::post('/auth/register',[AuthController::class,'register']);
+    Route::post('/auth/login',[AuthController::class,'login']);
+});
+Route::middleware(['auth:sanctum','active'])->group(function(){
+    Route::get('/me',[AuthController::class,'me']);
+    Route::patch('/me',[AuthController::class,'update']);
+    Route::post('/me/avatar',[AuthController::class,'avatar']);
+    Route::post('/auth/logout',[AuthController::class,'logout']);
+    Route::get('/workers',[AuthController::class,'workers']);
+    Route::get('/tasks',[TaskController::class,'index']);
+    Route::post('/tasks',[TaskController::class,'store']);
+    Route::get('/tasks/{id}',[TaskController::class,'show']);
+    Route::patch('/tasks/{id}',[TaskController::class,'update']);
+    Route::delete('/tasks/{id}',[TaskController::class,'destroy']);
+    Route::post('/tasks/{id}/offers',[TaskController::class,'offer']);
+    Route::delete('/offers/{id}',[TaskController::class,'withdrawOffer']);
+    Route::post('/offers/{id}/accept',[TaskController::class,'acceptOffer']);
+    Route::post('/tasks/{id}/start',[TaskController::class,'start']);
+    Route::post('/tasks/{id}/complete',[TaskController::class,'complete']);
+    Route::post('/tasks/{id}/cancel',[TaskController::class,'cancel']);
+    Route::post('/cancellations/{id}/respond',[TaskController::class,'respondCancellation']);
+    Route::post('/tasks/{id}/disputes',[TaskController::class,'dispute']);
+    Route::post('/tasks/{id}/reviews',[TaskController::class,'review']);
+    Route::post('/tasks/{id}/reopen',[TaskController::class,'reopen']);
+    Route::post('/favorites',[TaskController::class,'favorite']);
+    Route::get('/services',[ServiceController::class,'index']);
+    Route::post('/services',[ServiceController::class,'store']);
+    Route::get('/services/{id}',[ServiceController::class,'show']);
+    Route::patch('/services/{id}',[ServiceController::class,'update']);
+    Route::delete('/services/{id}',[ServiceController::class,'destroy']);
+    Route::post('/services/{id}/interests',[ServiceController::class,'interest']);
+    Route::get('/interests',[ServiceController::class,'interests']);
+    Route::post('/interests/{id}/respond',[ServiceController::class,'respondInterest']);
+    Route::get('/conversations',[CommunicationController::class,'conversations']);
+    Route::get('/conversations/{id}/messages',[CommunicationController::class,'messages']);
+    Route::post('/conversations/{id}/messages',[CommunicationController::class,'sendMessage']);
+    Route::get('/notifications',[CommunicationController::class,'notifications']);
+    Route::post('/notifications/{id}/read',[CommunicationController::class,'readNotification']);
+    Route::post('/reports',[ModerationController::class,'report']);
+    Route::post('/blocks',[ModerationController::class,'block']);
+    Route::get('/admin/overview',[ModerationController::class,'overview']);
+    Route::get('/admin/reports',[ModerationController::class,'reports']);
+    Route::patch('/admin/reports/{id}',[ModerationController::class,'updateReport']);
+    Route::get('/admin/disputes',[ModerationController::class,'disputes']);
+    Route::patch('/admin/disputes/{id}',[ModerationController::class,'resolveDispute']);
+    Route::get('/admin/users',[ModerationController::class,'users']);
+    Route::patch('/admin/users/{id}',[ModerationController::class,'updateUser']);
+});
