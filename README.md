@@ -1,55 +1,71 @@
 # TASK
 
-Application de mise en relation entre clients et travailleurs indépendants.
-Les clients publient des missions ; les travailleurs proposent leurs services.
-La sélection d'une offre ouvre une conversation privée pour suivre le travail,
-puis les participants peuvent s'évaluer après sa clôture.
+TASK is a platform that connects clients with independent workers.
 
-## Fonctionnalités
+Clients can publish tasks, while workers can offer their services and submit applications. Once a client selects a worker, a private conversation is opened to coordinate the work. After the task is completed and closed, both participants can leave reviews.
 
-- Comptes client et travailleur, profil, photo et portfolio.
-- Missions, brouillons, recherche, filtres, favoris et candidatures.
-- Sélection d'un travailleur, messagerie, clôture et évaluations mutuelles.
-- Marketplace de services et demandes d'intérêt.
-- Annulations, litiges, signalements et espace de modération.
-- Notifications, thèmes clair et sombre, interface adaptée au mobile.
+## Features
 
-## Structure
+- Client and worker accounts, user profiles, profile photos, and portfolios.
+- Task creation, drafts, search, filters, favorites, and applications.
+- Worker selection, private messaging, task completion, and mutual reviews.
+- Service marketplace and expressions of interest.
+- Cancellations, disputes, reports, and a moderation dashboard.
+- Notifications, light and dark themes, and a responsive mobile-friendly interface.
 
-| Dossier | Contenu |
+## Project Structure
+
+| Directory | Description |
 |---|---|
-| `backend/` | API Laravel 12, Sanctum, migrations SQLite et tests |
-| `mobile/` | Sources Flutter Android, iOS et web |
-| `docs/` | Installation, API, architecture et validation |
-| `web/` | Application web compilée, incluse dans le paquet Windows |
-| `tools/php/` | PHP portable, inclus dans le paquet Windows |
+| `backend/` | Laravel 12 API, Sanctum authentication, SQLite migrations, and tests |
+| `mobile/` | Flutter source code for Android, iOS, and web |
+| `docs/` | Installation guides, API documentation, architecture, and validation reports |
+| `web/` | Compiled web application, included in the Windows distribution package |
+| `tools/php/` | Portable PHP runtime, included in the Windows distribution package |
 
-## Démarrer
+## Getting Started
 
-**Depuis GitHub :** suivre [INSTALLATION_GITHUB.md](docs/INSTALLATION_GITHUB.md).
-Les dépendances installées, les fichiers `.env`, la base locale, PHP portable et
-la compilation web ne sont pas versionnés.
+**From GitHub:**
 
-**Depuis le paquet Windows complet :** extraire le dossier puis ouvrir
-`LANCER_TASK.cmd`. Le lanceur initialise la base si nécessaire et ouvre
-`http://127.0.0.1:3000`, avec l'API sur le port 8000. `ARRETER_TASK.cmd` arrête les
-serveurs de l'application. Une base existante est conservée.
+Follow the instructions in [INSTALLATION_GITHUB.md](docs/INSTALLATION_GITHUB.md).
 
-Comptes fictifs pour la démonstration locale, mot de passe `TaskDemo2026!` :
+Installed dependencies, `.env` files, local databases, the portable PHP runtime, and compiled web assets are not included in the Git repository.
 
-| Rôle | Identifiant |
+**From the complete Windows distribution package:**
+
+1. Extract the package.
+2. Run `LANCER_TASK.cmd`.
+3. The launcher initializes the database if necessary and starts the application.
+
+Open the application at:
+
+`http://127.0.0.1:3000`
+
+The API runs on port `8000`.
+
+To stop the application servers, run `ARRETER_TASK.cmd`.
+
+Existing databases are preserved when restarting the application.
+
+### Demo Accounts
+
+The following demo accounts are available for local testing.
+
+**Password for all accounts:** `TaskDemo2026!`
+
+| Role | Email |
 |---|---|
 | Client | `client@task.test` |
-| Travailleur | `worker@task.test` |
-| Modération | `admin@task.test` |
+| Worker | `worker@task.test` |
+| Moderator | `admin@task.test` |
 
-Ces comptes et les serveurs HTTP de développement sont destinés à un usage local.
+These demo accounts and development HTTP servers are intended for local use only.
 
 ## Documentation
 
-- [Installation et commandes de test](docs/INSTALLATION_GITHUB.md)
-- [Architecture et règles métier](docs/ARCHITECTURE.md)
-- [Contrat de l'API](docs/API_CONTRACT.md)
-- [Parcours de démonstration](docs/DEMONSTRATION.md)
-- [Couverture fonctionnelle](docs/COUVERTURE_FONCTIONNELLE.md)
-- [Résultats et limites des vérifications](docs/VALIDATION.md)
+- [Installation Guide and Test Commands](docs/INSTALLATION_GITHUB.md)
+- [Architecture and Business Rules](docs/ARCHITECTURE.md)
+- [API Contract](docs/API_CONTRACT.md)
+- [Demonstration Workflow](docs/DEMONSTRATION.md)
+- [Feature Coverage](docs/COUVERTURE_FONCTIONNELLE.md)
+- [Validation Results and Limitations](docs/VALIDATION.md)
