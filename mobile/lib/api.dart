@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 typedef Json = Map<String, dynamic>;
@@ -21,10 +22,12 @@ class ApiClient {
   ApiClient({String? baseUrl, http.Client? client})
     : baseUrl =
           (baseUrl ??
-                  const String.fromEnvironment(
-                    'API_BASE_URL',
-                    defaultValue: 'http://127.0.0.1:8000/api',
-                  ))
+                  (kIsWeb
+                      ? Uri.base.resolve('/api').toString()
+                      : const String.fromEnvironment(
+                          'API_BASE_URL',
+                          defaultValue: 'http://127.0.0.1:8000/api',
+                        )))
               .replaceAll(RegExp(r'/$'), ''),
       client = client ?? http.Client();
 

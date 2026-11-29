@@ -35,3 +35,10 @@ mobile/ios/Flutter/ephemeral/
 mobile/ios/Flutter/Generated.xcconfig
 mobile/ios/Flutter/flutter_export_environment.sh
 mobile/.flutter-plugins-dependencies
+
+# Local Docker secrets
+secrets/
+
+# Local database backups
+backups/*
+!backups/README.md

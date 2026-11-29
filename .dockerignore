@@ -1,0 +1,40 @@
+.git
+.gitignore
+.github
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+secrets/
+
+# PHP dependencies and runtime files
+backend/vendor/
+backend/storage/logs/*
+backend/storage/app/public/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+
+# Flutter generated files
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/ephemeral/
+
+# Local tools and generated files
+.tools/
+tools/php/
+runtime/
+**/__pycache__/
+**/*.log
+**/node_modules/
+**/.idea/
+**/*.iml

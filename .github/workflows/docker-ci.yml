@@ -1,0 +1,153 @@
+name: TASK Docker CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  backend-tests:
+    name: Laravel Backend Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, curl, fileinfo, intl, mbstring, pdo_sqlite, sqlite3, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run Laravel tests
+        run: composer test
+
+  flutter-tests:
+    name: Flutter Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze Flutter code
+        run: flutter analyze --no-pub
+
+      - name: Run Flutter tests
+        run: flutter test --no-pub
+
+  docker-build:
+    name: Docker Image Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create temporary CI secrets
+        run: |
+          mkdir -p secrets
+          printf '%s' 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' > secrets/app_key
+          printf '%s' 'ci-only-dummy-password' > secrets/db_password
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Laravel API image
+        run: |
+          docker build \
+            --file backend/Dockerfile \
+            --build-arg VERSION="ci-${GITHUB_SHA::7}" \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --tag "task-api:${GITHUB_SHA}" \
+            .
+
+      - name: Build Flutter Web and Nginx image
+        run: |
+          docker build \
+            --file docker/nginx/Dockerfile \
+            --build-arg VERSION="ci-${GITHUB_SHA::7}" \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --tag "task-web:${GITHUB_SHA}" \
+            .
+
+      - name: Login to Docker Hub for Scout
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Scan Laravel API image
+        if: github.event_name == 'push'
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: task-api:${{ github.sha }}
+          sarif-file: sarif-api.sarif
+          summary: true
+          write-comment: false
+
+      - name: Scan Flutter Web image
+        if: github.event_name == 'push'
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: task-web:${{ github.sha }}
+          sarif-file: sarif-web.sarif
+          summary: true
+          write-comment: false
+
+      - name: Upload API vulnerability report
+        if: github.event_name == 'push'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: sarif-api.sarif
+          category: docker-scout-api
+
+      - name: Upload Web vulnerability report
+        if: github.event_name == 'push'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: sarif-web.sarif
+          category: docker-scout-web
