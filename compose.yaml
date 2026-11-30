@@ -3,9 +3,12 @@ services:
     build:
       context: .
       dockerfile: docker/nginx/Dockerfile
+      args:
+        VERSION: ${IMAGE_TAG:-local}
+        VCS_REF: ${GIT_SHA:-unknown}
     image: task-web:${IMAGE_TAG:-local}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       api:
         condition: service_healthy
@@ -19,11 +22,19 @@ services:
     cap_drop:
       - ALL
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
 
   api:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        VERSION: ${IMAGE_TAG:-local}
+        VCS_REF: ${GIT_SHA:-unknown}
     image: task-api:${IMAGE_TAG:-local}
     environment:
       APP_NAME: TASK
@@ -65,6 +76,7 @@ services:
     cap_drop:
       - ALL
     restart: unless-stopped
+    stop_grace_period: 30s
     healthcheck:
       test:
         - CMD
@@ -75,6 +87,11 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
 
   db:
     image: postgres:16-alpine
@@ -109,6 +126,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
 
 networks:
   frontend:

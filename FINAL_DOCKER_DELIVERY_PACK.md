@@ -319,7 +319,7 @@ docker compose logs -f
 Stop services gracefully:
 
 ```bash
-docker compose stop -t 20
+docker compose stop
 ```
 
 Start services:
@@ -341,21 +341,67 @@ Do not use `docker compose down -v` for normal shutdown: removing volumes can pe
 | Evidence | Location |
 |---|---|
 | Docker validation | `docs/evidence/DOCKER_VALIDATION_20261129.md` |
-| Backup and restore | `docs/evidence/DOCKER_BACKUP_RESTORE_20261129.md` |
-| Rollback and recovery | `docs/evidence/DOCKER_ROLLBACK_20261129.md` |
+| Runtime health checks and readiness recovery | `docs/evidence/DOCKER_RUNTIME_HEALTHCHECK_20261130.md` |
+| PostgreSQL persistence across container recreation | `docs/evidence/DOCKER_PERSISTENCE_20261130.md` |
+| PostgreSQL backup and isolated restore | `docs/evidence/DOCKER_BACKUP_RESTORE_20261130.md` |
+| Graceful shutdown and API recovery | `docs/evidence/DOCKER_GRACEFUL_SHUTDOWN_20261130.md` |
+| Application image rollback | `docs/evidence/DOCKER_ROLLBACK_20261129.md` |
 | GHCR release and image digests | `docs/evidence/GHCR_RELEASE_20261129.md` |
 | CycloneDX SBOM files | `docs/evidence/sbom/` |
+| Threat model and attack surface assessment | `docs/THREAT_MODEL.md` |
+| Claims and verification status | `docs/evidence/claims-index.md` |
+| Evidence integrity checksums | `docs/evidence/SHA256SUMS` |
 
+All evidence checksums can be verified from the repository root with:
+
+```bash
+sha256sum -c docs/evidence/SHA256SUMS
+```
 ## 13. Known Limitations
 
-- Remaining High- and Low-severity image vulnerabilities are documented and require future base-image or package updates.
-- The recorded rollback test covers application images and retained database data, not database schema rollback.
-- Recovery from physical database corruption has not been demonstrated.
+- Remaining High- and Low-severity image vulnerabilities are documented and require future base-image or package updates. The images must not be described as vulnerability-free.
+- The recorded rollback test covers manual application image switching and retained database data. Automatic rollback after an intentionally unhealthy release has not been demonstrated.
+- Database backup and isolated restore have been tested. Point-in-time recovery, automatic failover, and recovery from physical database corruption have not been demonstrated.
+- CI workflow configuration includes CycloneDX SBOM generation and artifact upload, but successful execution and artifact availability must be verified in a remote GitHub Actions run.
+- Digest-based vulnerability scanning is configured in the workflow but remains pending successful remote execution verification.
 - The deployment is a Docker Compose demonstration environment, not a production high-availability cluster.
-- TLS termination, production domain configuration, centralized monitoring, and automated production backup retention are outside the demonstrated scope.
-- GitHub Actions reports Node.js 20 deprecation warnings for some workflow actions. These warnings did not prevent the recorded workflow from succeeding.
+- TLS termination, production domain configuration, centralized monitoring, automated secret rotation, and production backup retention are outside the demonstrated scope.
+- The threat model is a project-level assessment, not an independent penetration test or formal security certification.
+- GitHub Actions may report Node.js runtime deprecation warnings for third-party actions. These warnings must be reviewed when updating workflow dependencies.
 
-## 14. Final Repository State
+## 14. AI Usage Disclosure and Individual Contribution
+
+### AI Usage Disclosure
+
+Generative AI tools, including ChatGPT, were used as supporting tools during this project.
+
+AI assistance was used for:
+- Explaining Docker, Docker Compose, container security, networking, and CI/CD concepts.
+- Suggesting implementation approaches and troubleshooting steps.
+- Reviewing configuration files and helping interpret command output and test results.
+- Supporting the preparation and organization of technical documentation and evidence.
+
+AI-generated suggestions and commands were reviewed, adapted where necessary, and tested in the project environment. AI assistance was not treated as proof that a feature worked. Verification claims in this delivery pack are based on recorded command output, test results, or CI execution evidence.
+
+### Individual Contribution
+
+I independently carried out the DevOps and containerization work for the TASK application. The original TASK application source code was used as the project base; my contribution focused on its containerization, deployment configuration, operational validation, and delivery evidence.
+
+My work included:
+
+- Creating and maintaining the multi-stage Dockerfiles for the Laravel API and Flutter web frontend.
+- Configuring the three-service Docker Compose deployment with PostgreSQL, Nginx, and the API.
+- Implementing service networking, persistent volumes, localhost-only port exposure, health checks, and resource limits.
+- Applying container security controls, including non-root execution, read-only filesystems, dropped capabilities, and Docker secrets.
+- Implementing and testing application health, readiness, and version endpoints.
+- Configuring GitHub Actions for backend and frontend tests, image builds, vulnerability scanning, and GHCR publishing.
+- Preparing CycloneDX SBOM files and reviewing vulnerability scan results.
+- Executing and documenting runtime validation, database persistence, backup and restore, graceful shutdown, and manual image rollback tests.
+- Preparing the threat model, claims index, checksum manifest, and final delivery documentation.
+
+I was responsible for running the commands, inspecting the results, correcting configuration issues, and recording the evidence. Any functionality that has not been successfully demonstrated is explicitly identified as PARTIAL or BLOCKED in the claims index.
+
+## 15. Final Repository State
 
 The final documentation and evidence should be committed to the `main` branch.
 
@@ -367,7 +413,6 @@ The repository should not contain:
 - Local runtime credentials.
 
 The final Git working tree should be clean after committing the delivery documentation.
-
 ---
 
 **End of Final Docker Delivery Pack**

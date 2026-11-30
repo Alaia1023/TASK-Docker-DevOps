@@ -10,13 +10,13 @@ on:
 
 permissions:
   contents: read
-  security-events: write
-  packages: write
 
 jobs:
   backend-tests:
     name: Laravel Backend Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     defaults:
       run:
@@ -49,6 +49,8 @@ jobs:
   flutter-tests:
     name: Flutter Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     defaults:
       run:
@@ -75,8 +77,13 @@ jobs:
         run: flutter test --no-pub
 
   docker-build:
-    name: Docker Image Build
+    needs:
+      - backend-tests
+      - flutter-tests
+    name: Docker Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -112,57 +119,88 @@ jobs:
             --tag "task-web:${GITHUB_SHA}" \
             .
 
+  docker-release:
+    needs:
+      - backend-tests
+      - flutter-tests
+      - docker-build
+    if: github.event_name == 'push'
+    name: Publish, Scan and Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Laravel API image
+        run: |
+          docker build \
+            --file backend/Dockerfile \
+            --build-arg VERSION="ci-${GITHUB_SHA::7}" \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --tag "task-api:${GITHUB_SHA}" \
+            .
+
+      - name: Build Flutter Web and Nginx image
+        run: |
+          docker build \
+            --file docker/nginx/Dockerfile \
+            --build-arg VERSION="ci-${GITHUB_SHA::7}" \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --tag "task-web:${GITHUB_SHA}" \
+            .
+
       - name: Login to Docker Hub for Scout
-        if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Scan Laravel API image
-        if: github.event_name == 'push'
+      - name: Prepare SBOM output directory
+        run: mkdir -p sbom
+
+      - name: Generate API CycloneDX SBOM
         uses: docker/scout-action@v1
         with:
-          command: cves
+          command: sbom
           image: task-api:${{ github.sha }}
-          sarif-file: sarif-api.sarif
+          format: cyclonedx
+          output: sbom/task-api-${{ github.sha }}.cdx.json
           summary: true
-          write-comment: false
 
-      - name: Scan Flutter Web image
-        if: github.event_name == 'push'
+      - name: Generate Web CycloneDX SBOM
         uses: docker/scout-action@v1
         with:
-          command: cves
+          command: sbom
           image: task-web:${{ github.sha }}
-          sarif-file: sarif-web.sarif
+          format: cyclonedx
+          output: sbom/task-web-${{ github.sha }}.cdx.json
           summary: true
-          write-comment: false
 
-      - name: Upload API vulnerability report
-        if: github.event_name == 'push'
-        uses: github/codeql-action/upload-sarif@v4
+      - name: Upload CycloneDX SBOM artifacts
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: sarif-api.sarif
-          category: docker-scout-api
-
-      - name: Upload Web vulnerability report
-        if: github.event_name == 'push'
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: sarif-web.sarif
-          category: docker-scout-web
+          name: task-sbom-${{ github.sha }}
+          path: sbom/*.cdx.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Login to GitHub Container Registry
-        if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish Docker images to GHCR
-        if: github.event_name == 'push'
+      - name: Publish Docker images and capture digests
+        id: publish
         env:
           IMAGE_OWNER: ${{ github.repository_owner }}
           IMAGE_TAG: ${{ github.sha }}
@@ -184,6 +222,17 @@ jobs:
 
           test -n "$API_DIGEST"
           test -n "$WEB_DIGEST"
+
+          API_REF="ghcr.io/${IMAGE_OWNER,,}/task-api@${API_DIGEST}"
+          WEB_REF="ghcr.io/${IMAGE_OWNER,,}/task-web@${WEB_DIGEST}"
+
+          {
+            echo "api_ref=$API_REF"
+            echo "web_ref=$WEB_REF"
+            echo "api_digest=$API_DIGEST"
+            echo "web_digest=$WEB_DIGEST"
+          } >> "$GITHUB_OUTPUT"
+
           {
             echo "## GHCR Image Release"
             echo ""
@@ -192,3 +241,33 @@ jobs:
             echo "| task-api | \`${IMAGE_TAG}\` | \`${API_DIGEST}\` |"
             echo "| task-web | \`${IMAGE_TAG}\` | \`${WEB_DIGEST}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan published API image by digest
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: ${{ steps.publish.outputs.api_ref }}
+          sarif-file: sarif-api.sarif
+          summary: true
+          write-comment: false
+
+      - name: Scan published Web image by digest
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: ${{ steps.publish.outputs.web_ref }}
+          sarif-file: sarif-web.sarif
+          summary: true
+          write-comment: false
+
+      - name: Upload API vulnerability report
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: sarif-api.sarif
+          category: docker-scout-api
+
+      - name: Upload Web vulnerability report
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: sarif-web.sarif
+          category: docker-scout-web

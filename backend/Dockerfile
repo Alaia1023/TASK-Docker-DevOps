@@ -85,7 +85,9 @@ RUN chmod 0755 /usr/local/bin/task-entrypoint \
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    LOG_LEVEL=info
+    LOG_LEVEL=info \
+    APP_VERSION=${VERSION} \
+    GIT_SHA=${VCS_REF}
 
 USER www-data
 

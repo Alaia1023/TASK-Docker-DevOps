@@ -117,16 +117,32 @@ The repository includes scripts for:
 - PostgreSQL backup: `scripts/docker/backup.sh`
 - Isolated database restore test: `scripts/docker/restore.sh`
 
-Evidence is available under `docs/evidence/`:
+## Verification and Evidence
+
+Verification records are available under `docs/evidence/`:
 
 - [Docker validation](docs/evidence/DOCKER_VALIDATION_20261129.md)
-- [Database backup and restore](docs/evidence/DOCKER_BACKUP_RESTORE_20261129.md)
+- [Runtime health checks and readiness recovery](docs/evidence/DOCKER_RUNTIME_HEALTHCHECK_20261130.md)
+- [PostgreSQL persistence](docs/evidence/DOCKER_PERSISTENCE_20261130.md)
+- [Database backup and restore](docs/evidence/DOCKER_BACKUP_RESTORE_20261130.md)
+- [Graceful shutdown and API recovery](docs/evidence/DOCKER_GRACEFUL_SHUTDOWN_20261130.md)
 - [Image rollback and recovery](docs/evidence/DOCKER_ROLLBACK_20261129.md)
 - [GHCR image release](docs/evidence/GHCR_RELEASE_20261129.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Claims and verification status](docs/evidence/claims-index.md)
+- [Evidence SHA256 checksums](docs/evidence/SHA256SUMS)
 
 CycloneDX SBOM files are stored in `docs/evidence/sbom/`.
 
-**Security note:** the recorded images still contain known High- and Low-severity vulnerability findings. See the release evidence and final delivery pack for details.
+Verify evidence integrity from the repository root:
+
+```bash
+sha256sum -c docs/evidence/SHA256SUMS
+```
+
+**Verification status:** 22 PASS, 2 PARTIAL, and 1 BLOCKED claims. Refer to the claims index for the exact status and evidence of each claim.
+
+**Security note:** The recorded images still contain known High- and Low-severity vulnerability findings. Automatic rollback after an intentionally unhealthy release has not been demonstrated. See the final delivery pack for the full limitations.
 
 ## Source Development Setup
 
@@ -154,6 +170,16 @@ The following demo accounts are intended for local development and demonstration
 | Moderator | `admin@task.test` |
 
 Do not reuse these demonstration credentials in a production environment.
+
+## AI Usage and Individual Contribution
+
+ChatGPT was used as a supporting tool for technical explanations, troubleshooting suggestions, configuration reviews, and documentation preparation.
+
+I independently performed the project implementation and verification work, including Dockerfile and Docker Compose configuration, networking and security controls, CI/CD configuration, container builds, runtime tests, database recovery tests, and evidence preparation.
+
+AI-generated suggestions were reviewed and tested in the project environment. Verification status is based on recorded test results rather than AI-generated claims. The original TASK application source code was used as the project base; my contribution focused on its DevOps and containerization work.
+
+See [AI Usage Disclosure and Individual Contribution](FINAL_DOCKER_DELIVERY_PACK.md#14-ai-usage-disclosure-and-individual-contribution) for details.
 
 ## Important Notes
 
