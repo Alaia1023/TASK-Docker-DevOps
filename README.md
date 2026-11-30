@@ -140,7 +140,7 @@ Verify evidence integrity from the repository root:
 sha256sum -c docs/evidence/SHA256SUMS
 ```
 
-**Verification status:** 22 PASS, 2 PARTIAL, and 1 BLOCKED claims. Refer to the claims index for the exact status and evidence of each claim.
+**Verification status:** 24 PASS, 0 PARTIAL, and 1 BLOCKED claims. Refer to the claims index for the exact status and evidence of each claim.
 
 **Security note:** The recorded images still contain known High- and Low-severity vulnerability findings. Automatic rollback after an intentionally unhealthy release has not been demonstrated. See the final delivery pack for the full limitations.
 

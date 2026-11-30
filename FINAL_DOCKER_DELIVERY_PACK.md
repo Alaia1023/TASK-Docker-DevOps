@@ -362,12 +362,11 @@ sha256sum -c docs/evidence/SHA256SUMS
 - Remaining High- and Low-severity image vulnerabilities are documented and require future base-image or package updates. The images must not be described as vulnerability-free.
 - The recorded rollback test covers manual application image switching and retained database data. Automatic rollback after an intentionally unhealthy release has not been demonstrated.
 - Database backup and isolated restore have been tested. Point-in-time recovery, automatic failover, and recovery from physical database corruption have not been demonstrated.
-- CI workflow configuration includes CycloneDX SBOM generation and artifact upload, but successful execution and artifact availability must be verified in a remote GitHub Actions run.
-- Digest-based vulnerability scanning is configured in the workflow but remains pending successful remote execution verification.
+- CI successfully generated CycloneDX SBOM files, uploaded the artifact, and scanned the published API and Web images by digest in [GitHub Actions Run #7](https://github.com/Alaia1023/TASK-Docker-DevOps/actions/runs/46458415323) for commit `ef0a24f`.
 - The deployment is a Docker Compose demonstration environment, not a production high-availability cluster.
 - TLS termination, production domain configuration, centralized monitoring, automated secret rotation, and production backup retention are outside the demonstrated scope.
 - The threat model is a project-level assessment, not an independent penetration test or formal security certification.
-- GitHub Actions may report Node.js runtime deprecation warnings for third-party actions. These warnings must be reviewed when updating workflow dependencies.
+- GitHub Actions may report Node.js runtime deprecation warnings for third-party actions. These warnings should be reviewed when updating workflow dependencies.
 
 ## 14. AI Usage Disclosure and Individual Contribution
 

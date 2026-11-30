@@ -30,9 +30,9 @@ test or inspection has been recorded.
 | C-15 | Automatic rollback after an intentionally unhealthy release is demonstrated. | Requires a controlled unhealthy-release test and rollback verification. | No completed evidence available. | BLOCKED |
 | C-16 | API and Web images have been published to GHCR with recorded digests. | Inspect successful GitHub Actions release and registry digests. | `docs/evidence/GHCR_RELEASE_20261129.md` | PASS |
 | C-17 | CycloneDX SBOM files have been generated for recorded images. | Inspect retained SBOM files. | `docs/evidence/sbom/` | PASS |
-| C-18 | SBOM generation and upload are automated in GitHub Actions. | Inspect workflow and verify uploaded CI artifacts. | `.github/workflows/docker-ci.yml`; successful CI artifact upload pending. | PARTIAL |
+| C-18 | SBOM generation and upload are automated in GitHub Actions. | Verify successful CycloneDX generation and artifact upload. | `.github/workflows/docker-ci.yml`; [GitHub Actions Run #7](https://github.com/Alaia1023/TASK-Docker-DevOps/actions/runs/46458415323), commit `ef0a24f`, SBOM artifact uploaded. | PASS |
 | C-19 | Vulnerability reports have been generated for recorded images. | Inspect Docker Scout scan results and SARIF evidence. | `docs/evidence/GHCR_RELEASE_20261129.md`, GitHub Actions | PASS |
-| C-20 | Vulnerability scanning is performed against the exact published image digest. | Verify digest-based scans in a successful release run. | `.github/workflows/docker-ci.yml`; successful digest scan pending. | PARTIAL |
+| C-20 | Vulnerability scanning is performed against the exact published image digest. | Verify successful API and Web digest-based scans in a release run. | `.github/workflows/docker-ci.yml`; [GitHub Actions Run #7](https://github.com/Alaia1023/TASK-Docker-DevOps/actions/runs/46458415323), commit `ef0a24f`. | PASS |
 | C-21 | GitHub Actions permissions follow job-level least privilege. | Inspect permissions declared per job. | `.github/workflows/docker-ci.yml` | PASS |
 | C-22 | Evidence includes known security and vulnerability limitations. | Inspect vulnerability results and documented limitations. | `FINAL_DOCKER_DELIVERY_PACK.md`, `docs/evidence/GHCR_RELEASE_20261129.md` | PASS |
 | C-23 | A threat model and attack-surface assessment is documented. | Review the threat model, architecture, trust boundaries, attack surfaces, threats, controls, and residual risks. | `docs/THREAT_MODEL.md` | PASS |
@@ -59,8 +59,8 @@ Evidence must not be modified after checksum generation without regenerating the
 
 | Result | Count |
 |---|---:|
-| PASS | 22 |
-| PARTIAL | 2 |
+| PASS | 24 |
+| PARTIAL | 0 |
 | BLOCKED | 1 |
 | Total claims | 25 |
 
